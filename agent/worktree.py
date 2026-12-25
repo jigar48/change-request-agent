@@ -38,6 +38,11 @@ def commit_test_copy(copy: TestCopy, message: str) -> str:
     return git(copy.path, "rev-parse", "HEAD").strip()
 
 
+def reopen_test_copy(copy: TestCopy) -> None:
+    """Undo the commit but keep the files, so a retry still ends in a single commit."""
+    git(copy.path, "reset", "--soft", copy.base_commit)
+
+
 def serve_test_copy() -> None:
     """Serve the test copy at localhost:8001. Recreated because the folder is a new one."""
     result = subprocess.run(

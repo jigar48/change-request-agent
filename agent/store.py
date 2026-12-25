@@ -18,7 +18,11 @@ CREATE TABLE IF NOT EXISTS requests (
     base_commit TEXT,
     commit_id TEXT,
     diff TEXT,
-    cost_usd REAL
+    cost_usd REAL,
+    page TEXT,
+    expected_text TEXT,
+    attempts INTEGER,
+    test_output TEXT
 );
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY,
@@ -28,8 +32,13 @@ CREATE TABLE IF NOT EXISTS events (
     detail TEXT NOT NULL
 );
 """
+# Columns added after the first version, for databases created before them.
+ADDED_COLUMNS = {
+    "page": "TEXT", "expected_text": "TEXT", "attempts": "INTEGER", "test_output": "TEXT"
+}
 UPDATABLE = {
-    "status", "summary", "reason", "branch", "base_commit", "commit_id", "diff", "cost_usd"
+    "status", "summary", "reason", "branch", "base_commit", "commit_id", "diff", "cost_usd",
+    *ADDED_COLUMNS,
 }
 
 
@@ -43,6 +52,10 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db, db:
             db.executescript(SCHEMA)
+            existing = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
+            for name, column_type in ADDED_COLUMNS.items():
+                if name not in existing:
+                    db.execute(f"ALTER TABLE requests ADD COLUMN {name} {column_type}")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path)

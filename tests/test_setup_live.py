@@ -6,8 +6,8 @@ import subprocess
 import httpx
 import pytest
 
+from agent.shop_server import run_shop
 from scripts.setup_live import setup_live
-from tests.server import run_shop
 
 
 def git(cwd, *args) -> str:

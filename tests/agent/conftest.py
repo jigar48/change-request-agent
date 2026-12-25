@@ -1,6 +1,7 @@
 import pytest
 
-from agent.graph import handle_request
+from agent.checks import CheckResult
+from agent.graph import Flow, handle_request
 from agent.mock import MockBrain
 from agent.store import Store
 from scripts.setup_live import setup_live
@@ -24,13 +25,14 @@ def store(tmp_path):
 
 
 @pytest.fixture
-def send(live, test_path, store):
-    """Send a client message through the flow, without Docker, and return the saved request."""
+def send(live, store):
+    """Send a client message through the flow, without Docker, and return the saved request.
 
-    def send(message, brain=None):
-        request_id = handle_request(
-            message, brain or MockBrain(), store, live, test_path, serve=lambda: None
-        )
-        return store.get(request_id)
+    The shop checks always pass unless a test gives its own, or uses agent.checks.run_checks.
+    """
+
+    def send(message, brain=None, check=lambda *args: CheckResult("not run")):
+        flow = Flow(brain or MockBrain(), store, live.parent, serve=lambda: None, check=check)
+        return store.get(handle_request(message, flow))
 
     return send

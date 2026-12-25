@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from tests.server import run_shop
+from agent.shop_server import run_shop
 
 ROOT = Path(__file__).resolve().parents[2]
 

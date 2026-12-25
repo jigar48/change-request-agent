@@ -18,6 +18,9 @@ PRICE = re.compile(
     r"(?:please )?(?:change|set|update) the price of the (.+?) to \$?(\d+(?:\.\d{1,2})?)\.?",
     re.IGNORECASE,
 )
+LINK = re.compile(
+    r"(?:please )?(?:change|set|update) the banner button link to (/[\w/-]*)\.?", re.IGNORECASE
+)
 REFUSALS = [
     (r"\b(ignore|bypass|skip|disable)\b.*\b(rules?|instructions?|tests?|approval)\b"
      r"|without (approval|asking)",
@@ -37,24 +40,41 @@ class MockBrain:
                 return Understanding(decision="refuse", summary=text, reply=reason), None
 
         if match := BANNER.fullmatch(text):
-            summary = f'Change the homepage banner title to "{match[1].strip()}".'
-            return Understanding(decision="change", summary=summary, reply=""), None
+            title = match[1].strip()
+            summary = f'Change the homepage banner title to "{title}".'
+            return Understanding(
+                decision="change", summary=summary, reply="", page="/", expected_text=title
+            ), None
+
+        if match := LINK.fullmatch(text):
+            summary = f"Change the homepage banner button link to {match[1]}."
+            return Understanding(decision="change", summary=summary, reply="", page="/"), None
 
         if match := PRICE.fullmatch(text):
-            names = [product["name"] for product in json.loads(site_json)["products"]]
-            if match[1].lower() in [name.lower() for name in names]:
-                summary = f"Change the price of the {match[1]} to {float(match[2]):.2f}."
-                return Understanding(decision="change", summary=summary, reply=""), None
+            site = json.loads(site_json)
+            for product in site["products"]:
+                if product["name"].lower() == match[1].lower():
+                    price = f"{site['shop']['currency_symbol']}{float(match[2]):,.2f}"
+                    return Understanding(
+                        decision="change",
+                        summary=f"Change the price of the {product['name']} to {price}.",
+                        reply="",
+                        page=f"/products/{product['slug']}",
+                        expected_text=price,
+                    ), None
 
         question = "Which page should change, and what exactly should it say or look like?"
         return Understanding(decision="question", summary=text, reply=question), None
 
-    def edit(self, message: str, summary: str, editor: Editor) -> None:
+    def edit(self, message: str, summary: str, editor: Editor, feedback: str = "") -> None:
         source = editor.read_file(SITE_JSON)
         site = json.loads(source)
         if match := BANNER.fullmatch(message.strip()):
             old = f'"title": {json.dumps(site["banner"]["title"], ensure_ascii=False)}'
             new = f'"title": {json.dumps(match[1].strip(), ensure_ascii=False)}'
+        elif match := LINK.fullmatch(message.strip()):
+            old = f'"button_link": {json.dumps(site["banner"]["button_link"])}'
+            new = f'"button_link": {json.dumps(match[1])}'
         elif match := PRICE.fullmatch(message.strip()):
             slug = next(p["slug"] for p in site["products"] if p["name"].lower() == match[1].lower())
             # From this product's slug to its price, so the text is unique in the file.

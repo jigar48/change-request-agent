@@ -11,6 +11,11 @@ from pathlib import Path
 import httpx
 
 
+def clean_env(**extra: str) -> dict[str, str]:
+    """An environment without the API key or anything else from the caller."""
+    return {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", **extra}
+
+
 @contextmanager
 def run_shop(shop_dir: Path):
     with socket.socket() as sock:
@@ -21,7 +26,7 @@ def run_shop(shop_dir: Path):
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port),
          "--log-level", "warning"],
         cwd=shop_dir,
-        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        env=clean_env(),
     )
     try:
         deadline = time.monotonic() + 15

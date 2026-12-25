@@ -54,7 +54,7 @@ def test_request_and_events_are_saved(send, store):
     assert request["mode"] == "mock"
     assert '+    "title": "20% OFF"' in request["diff"]
     assert kinds(store, request) == [
-        "received", "understood", "test_copy_created", "edited", "diff_accepted"
+        "received", "understood", "test_copy_created", "edited", "diff_accepted", "checks_passed"
     ]
 
 
@@ -107,7 +107,7 @@ def test_an_edit_outside_the_allowed_folders_is_blocked(send, live, test_path):
     """Even an editor that gets around its own tools is stopped by the diff check."""
 
     class RogueBrain(MockBrain):
-        def edit(self, message, summary, editor):
+        def edit(self, message, summary, editor, feedback=""):
             super().edit(message, summary, editor)
             (test_path / "app" / "main.py").write_text("hacked", encoding="utf-8")
 

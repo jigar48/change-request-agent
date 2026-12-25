@@ -25,6 +25,8 @@ def editor(live, events):
         "content/../app/main.py",
         "./../secret",
         "/etc/passwd",
+        "tests/shop/test_shop.py",
+        "../../tests/shop/test_shop.py",
         "content/\0site.json",
     ],
 )

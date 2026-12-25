@@ -23,6 +23,17 @@ class Understanding(BaseModel):
         "For 'refuse': the reason. For 'change': an empty string."
     )
 
+    page: str = Field(
+        default="/",
+        pattern=r"^/(products(/[a-z0-9-]+)?|contact)?$",
+        description="The page that best shows the change: /, /products, /products/<slug> or /contact.",
+    )
+    expected_text: str = Field(
+        default="",
+        description="For 'change': text a visitor will see on that page after the change and not "
+        "before, exactly as displayed. Empty if the change adds no new text, such as a colour.",
+    )
+
     @model_validator(mode="after")
     def reply_is_present_when_needed(self):
         if self.decision != "change" and not self.reply.strip():
@@ -36,5 +47,10 @@ class Brain(Protocol):
     def understand(self, message: str, site_json: str) -> tuple[Understanding, float | None]:
         """Decide what to do with a client message. Also returns the cost in USD, if known."""
 
-    def edit(self, message: str, summary: str, editor: Editor) -> float | None:
-        """Make the change through the editor. Returns the cost in USD, if known."""
+    def edit(
+        self, message: str, summary: str, editor: Editor, feedback: str = ""
+    ) -> float | None:
+        """Make the change through the editor. Returns the cost in USD, if known.
+
+        On a retry the earlier edit is still in place, and feedback says which checks failed.
+        """

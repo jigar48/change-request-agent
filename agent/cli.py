@@ -7,10 +7,9 @@ import sys
 from dotenv import load_dotenv
 
 from agent.config import DEFAULT_MODEL, ROOT, WORKSPACE
-from agent.graph import handle_request
+from agent.graph import Flow, handle_request
 from agent.mock import MockBrain
 from agent.store import Store
-from agent.worktree import serve_test_copy
 
 
 def make_brain(mock: bool):
@@ -32,15 +31,12 @@ def main() -> int:
     parser.add_argument("--mock", action="store_true", help="use fixed rules, no API key needed")
     args = parser.parse_args()
 
-    live = WORKSPACE / "live"
-    if not live.exists():
+    if not (WORKSPACE / "live").exists():
         sys.exit("workspace/live is missing. Run: uv run python scripts/setup_live.py")
 
-    brain = make_brain(args.mock)
     store = Store(WORKSPACE / "agent.db")
-    request_id = handle_request(
-        args.message, brain, store, live, WORKSPACE / "test", serve_test_copy
-    )
+    flow = Flow(make_brain(args.mock), store, WORKSPACE)
+    request_id = handle_request(args.message, flow)
 
     request = store.get(request_id)
     print(f"Request {request_id} ({request['mode']} mode)")
@@ -51,10 +47,14 @@ def main() -> int:
         print(f"Reply:  {request['reason']}")
     if request["cost_usd"] is not None:
         print(f"Cost:   ${request['cost_usd']:.4f} (estimate)")
+    if request["status"] == "checks_failed":
+        print(f"\n{request['test_output']}")
+    if request["test_output"]:
+        print(f"Screenshots: {flow.screenshots(request_id)}")
     if request["status"] == "ready":
         print(f"\n{request['diff']}")
         print("Test copy: http://localhost:8001   Live: http://localhost:8000 (unchanged)")
-    return 1 if request["status"] in ("blocked", "failed") else 0
+    return 1 if request["status"] in ("blocked", "checks_failed", "failed") else 0
 
 
 if __name__ == "__main__":
