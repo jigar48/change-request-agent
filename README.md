@@ -2,7 +2,7 @@
 
 An AI agent that handles client website change requests with human approval.
 
-**Work in progress.** Only the demo shop exists so far.
+**Work in progress.** So far the agent can edit a test copy of the demo shop. Nothing is published yet.
 
 ## Run the demo shop
 
@@ -15,6 +15,18 @@ docker compose up --build --wait
 ```
 
 Open <http://localhost:8000>. Edit `workspace/live/content/site.json` and refresh to see the change.
+
+## Send a change request
+
+```bash
+uv run python -m agent.cli "Change the homepage banner to 20% OFF." --mock
+```
+
+The change appears on the test copy at <http://localhost:8001>. The live shop stays the same.
+Mock mode uses fixed rules and needs no API key. To use Claude, copy `.env.example` to `.env`,
+add your key and leave out `--mock`.
+
+Stop everything with `docker compose --profile test down`.
 
 ## Run the tests
 

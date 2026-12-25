@@ -1,8 +1,19 @@
 name: change-request-agent
 
+x-shop: &shop
+  build: ./shop
+  image: change-request-agent-shop
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 10s
+    start_interval: 500ms
+
 services:
   live:
-    build: ./shop
+    <<: *shop
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -13,8 +24,17 @@ services:
         bind:
           # Fail with a clear error if scripts/setup_live.py has not been run.
           create_host_path: false
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+
+  # The agent starts this service itself, once there is a test copy to serve.
+  test:
+    <<: *shop
+    profiles: ["test"]
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - type: bind
+        source: ./workspace/test
+        target: /shop
+        read_only: true
+        bind:
+          create_host_path: false
