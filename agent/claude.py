@@ -29,6 +29,7 @@ UNDERSTAND_PROMPT = """You triage change requests for a small shop website.
 You can change text, prices, contact details, page templates, styles and images already on the
 site. Site content is in content/site.json, which you are given. The pages are home, product list,
 product detail and contact.
+"The banner" means its headline, banner.title, unless the client says otherwise.
 
 Choose one decision:
 - change: the request is specific enough that two people would make the same edit.

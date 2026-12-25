@@ -1,4 +1,6 @@
-.env
+.env*
+!.env.example
+*:Zone.Identifier
 .venv/
 __pycache__/
 .pytest_cache/

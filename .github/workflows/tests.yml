@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest
+
+      # The quick start, in mock mode. No API key is available here.
+      - run: uv run python scripts/setup_live.py
+      - run: docker compose up --build --wait
+      - run: uv run python -m agent.cli "Change the homepage banner to 20% OFF." --mock
+      - name: The change is on the test copy and not on the live shop
+        run: |
+          curl --fail --silent http://localhost:8001 | grep "20% OFF"
+          curl --fail --silent http://localhost:8000 | grep "New season, new shelves"
