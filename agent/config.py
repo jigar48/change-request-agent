@@ -14,3 +14,8 @@ MAX_BUDGET_USD = 0.50
 
 # How many times the agent may try again after failing the checks.
 MAX_RETRIES = 2
+
+LIVE_URL = "http://localhost:8000"
+TEST_URL = "http://localhost:8001"
+REVIEW_PORT = 8080
+REVIEW_URL = f"http://localhost:{REVIEW_PORT}"

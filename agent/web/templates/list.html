@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Change requests</h1>
+{% if changes %}
+<ul class="requests">
+  {% for change in changes %}
+  <li>
+    <a href="/requests/{{ change.id }}">{{ change.message }}</a>
+    <span class="status {{ change.status }}">{{ labels[change.status] }}</span>
+    <span class="meta">{{ change.created_at[:16] | replace("T", " ") }} UTC, {{ change.mode }} mode</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No requests yet. Send one from the command line:</p>
+<pre>uv run python -m agent.cli "Change the homepage banner to 20% OFF." --mock</pre>
+{% endif %}
+{% endblock %}

@@ -44,11 +44,16 @@ class Understanding(BaseModel):
 class Brain(Protocol):
     mode: str
 
-    def understand(self, message: str, site_json: str) -> tuple[Understanding, float | None]:
-        """Decide what to do with a client message. Also returns the cost in USD, if known."""
+    def understand(
+        self, message: str, site_json: str, comments: list[str]
+    ) -> tuple[Understanding, float | None]:
+        """Decide what to do with a client message. Also returns the cost in USD, if known.
+
+        comments are what the reviewer asked for after seeing earlier versions, oldest first.
+        """
 
     def edit(
-        self, message: str, summary: str, editor: Editor, feedback: str = ""
+        self, message: str, summary: str, editor: Editor, comments: list[str], feedback: str = ""
     ) -> float | None:
         """Make the change through the editor. Returns the cost in USD, if known.
 

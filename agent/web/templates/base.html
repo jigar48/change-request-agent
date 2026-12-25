@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if refresh %}<meta http-equiv="refresh" content="2">{% endif %}
+  <title>{% block title %}Change requests{% endblock %}</title>
+  <link rel="stylesheet" href="/static/review.css">
+</head>
+<body>
+  <header><a href="/">Change requests</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

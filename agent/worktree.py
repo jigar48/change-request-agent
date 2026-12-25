@@ -18,7 +18,7 @@ class TestCopy:
     base_commit: str
 
 
-def create_test_copy(live: Path, path: Path, request_id: str) -> TestCopy:
+def create_test_copy(live: Path, path: Path, name: str) -> TestCopy:
     """Replace the test copy folder with a fresh one. Earlier branches are kept."""
     if git(live, "status", "--porcelain").strip():
         raise RuntimeError("workspace/live has uncommitted changes. Commit or restore them first.")
@@ -27,7 +27,7 @@ def create_test_copy(live: Path, path: Path, request_id: str) -> TestCopy:
     git(live, "worktree", "prune")
 
     base_commit = git(live, "rev-parse", "HEAD").strip()
-    branch = f"request/{request_id}"
+    branch = f"request/{name}"
     git(live, "worktree", "add", "--quiet", "-b", branch, str(path.resolve()), base_commit)
     return TestCopy(path, branch, base_commit)
 

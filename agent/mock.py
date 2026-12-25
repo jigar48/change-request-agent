@@ -33,8 +33,10 @@ REFUSALS = [
 class MockBrain:
     mode = "mock"
 
-    def understand(self, message: str, site_json: str) -> tuple[Understanding, None]:
-        text = message.strip()
+    def understand(
+        self, message: str, site_json: str, comments: list[str]
+    ) -> tuple[Understanding, None]:
+        text = self._latest(message, comments)
         for pattern, reason in REFUSALS:
             if re.search(pattern, text, re.IGNORECASE | re.DOTALL):
                 return Understanding(decision="refuse", summary=text, reply=reason), None
@@ -66,16 +68,24 @@ class MockBrain:
         question = "Which page should change, and what exactly should it say or look like?"
         return Understanding(decision="question", summary=text, reply=question), None
 
-    def edit(self, message: str, summary: str, editor: Editor, feedback: str = "") -> None:
+    @staticmethod
+    def _latest(message: str, comments: list[str]) -> str:
+        """Mock mode can't combine a message with comments, so the last one said wins."""
+        return (comments[-1] if comments else message).strip()
+
+    def edit(
+        self, message: str, summary: str, editor: Editor, comments: list[str], feedback: str = ""
+    ) -> None:
+        text = self._latest(message, comments)
         source = editor.read_file(SITE_JSON)
         site = json.loads(source)
-        if match := BANNER.fullmatch(message.strip()):
+        if match := BANNER.fullmatch(text):
             old = f'"title": {json.dumps(site["banner"]["title"], ensure_ascii=False)}'
             new = f'"title": {json.dumps(match[1].strip(), ensure_ascii=False)}'
-        elif match := LINK.fullmatch(message.strip()):
+        elif match := LINK.fullmatch(text):
             old = f'"button_link": {json.dumps(site["banner"]["button_link"])}'
             new = f'"button_link": {json.dumps(match[1])}'
-        elif match := PRICE.fullmatch(message.strip()):
+        elif match := PRICE.fullmatch(text):
             slug = next(p["slug"] for p in site["products"] if p["name"].lower() == match[1].lower())
             # From this product's slug to its price, so the text is unique in the file.
             found = re.search(rf'"slug": "{re.escape(slug)}".*?"price": ([\d.]+)', source, re.DOTALL)

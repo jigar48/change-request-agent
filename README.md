@@ -2,7 +2,7 @@
 
 An AI agent that handles client website change requests with human approval.
 
-**Work in progress.** So far the agent can edit a test copy of the demo shop. Nothing is published yet.
+**Work in progress.** So far the agent can edit a test copy of the demo shop. A person approves every change before it is published.
 
 ## Run the demo shop
 
@@ -35,6 +35,16 @@ Mock mode uses fixed rules and needs no API key. To use Claude, copy `.env.examp
 add your key and leave out `--mock`.
 
 Stop everything with `docker compose --profile test down`.
+
+## Review and publish
+
+```bash
+uv run python -m agent.web
+```
+
+Open <http://localhost:8080>, check the screenshots and press Approve, Reject or Request changes.
+Approve publishes the tested commit to <http://localhost:8000>, and rolls it back if the live
+check fails. A draft reply to the client is shown, never sent.
 
 ## Run the tests
 

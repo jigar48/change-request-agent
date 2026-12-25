@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from agent import cli
-from agent.brain import Understanding
+from agent.brain import BrainError, Understanding
 from agent.claude import ClaudeBrain, as_data, editing_tools
 from agent.editor import Editor
 
@@ -44,5 +44,5 @@ def test_question_and_refusal_need_a_reply():
 def test_real_mode_without_a_key_stops(monkeypatch):
     monkeypatch.setattr(cli, "load_dotenv", lambda path: None)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY"):
-        cli.make_brain(mock=False)
+    with pytest.raises(BrainError, match="ANTHROPIC_API_KEY"):
+        cli.make_brain("claude")

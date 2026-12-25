@@ -25,7 +25,7 @@ def test_banner_request_changes_only_the_test_copy(send, live, test_path):
     before, live_state = site(live), state_of(live)
     request = send(BANNER_REQUEST)
 
-    assert request["status"] == "ready"
+    assert request["status"] == "awaiting_approval"
     expected = {**before, "banner": {**before["banner"], "title": "20% OFF"}}
     assert site(test_path) == expected
     assert site(live) == before
@@ -42,7 +42,7 @@ def test_ready_request_is_one_commit_on_its_own_branch(send, live, test_path):
 
 
 def test_price_request_changes_only_that_price(send, live, test_path):
-    assert send("Change the price of the Pebble Lamp to $59.50")["status"] == "ready"
+    assert send("Change the price of the Pebble Lamp to $59.50")["status"] == "awaiting_approval"
     old = {p["slug"]: p["price"] for p in site(live)["products"]}
     new = {p["slug"]: p["price"] for p in site(test_path)["products"]}
     assert new == {**old, "pebble-lamp": 59.5}
@@ -94,7 +94,7 @@ def test_uncommitted_live_changes_stop_the_request(send, live, test_path):
 
 def test_failed_model_call_is_reported_with_its_cost(send):
     class BrokenBrain(MockBrain):
-        def understand(self, message, site_json):
+        def understand(self, message, site_json, comments):
             raise BrainError("no answer", cost_usd=0.02)
 
     request = send(BANNER_REQUEST, BrokenBrain())
@@ -107,8 +107,8 @@ def test_an_edit_outside_the_allowed_folders_is_blocked(send, live, test_path):
     """Even an editor that gets around its own tools is stopped by the diff check."""
 
     class RogueBrain(MockBrain):
-        def edit(self, message, summary, editor, feedback=""):
-            super().edit(message, summary, editor)
+        def edit(self, message, summary, editor, comments, feedback=""):
+            super().edit(message, summary, editor, comments)
             (test_path / "app" / "main.py").write_text("hacked", encoding="utf-8")
 
     request = send(BANNER_REQUEST, RogueBrain())

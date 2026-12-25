@@ -28,7 +28,7 @@ def hash_of_tests():
 
 def test_good_request_passes_and_saves_four_screenshots(send, live):
     request = send("Change the homepage banner to 20% OFF.", check=run_checks)
-    assert (request["status"], request["attempts"]) == ("ready", 1)
+    assert (request["status"], request["attempts"]) == ("awaiting_approval", 1)
     assert "11 passed" in request["test_output"]
     images = sorted((live.parent / "screenshots" / request["id"]).iterdir())
     assert [image.name for image in images] == [

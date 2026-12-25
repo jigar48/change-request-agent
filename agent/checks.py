@@ -73,6 +73,21 @@ def compare_pages(
     return []
 
 
+def check_live(live: Path, url: str, page: str, expected_text: str, screenshots: Path) -> list[str]:
+    """The quick check after publishing: the shop tests, then the page on the real site."""
+    problems = [] if run_shop_tests(live)[0] else ["The shop tests failed on the live shop"]
+    screenshots.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        shown = visit(browser, url, page, screenshots, "live")
+        browser.close()
+    if shown["status"] != 200:
+        problems.append(f"{page} returned {shown['status']} on the live site")
+    elif " ".join(expected_text.split()) not in shown["text"]:
+        problems.append(f"New text {expected_text!r} is not visible on the live site")
+    return problems
+
+
 def visit(browser: Browser, url: str, page: str, screenshots: Path, label: str) -> dict:
     images = {}
     for size, (width, height) in SIZES.items():

@@ -6,19 +6,21 @@ import sys
 
 from dotenv import load_dotenv
 
-from agent.config import DEFAULT_MODEL, ROOT, WORKSPACE
-from agent.graph import Flow, handle_request
+from agent.brain import Brain, BrainError
+from agent.config import DEFAULT_MODEL, LIVE_URL, REVIEW_URL, ROOT, TEST_URL, WORKSPACE
+from agent.graph import Flow
+from agent.jobs import handle_request
 from agent.mock import MockBrain
 from agent.store import Store
 
 
-def make_brain(mock: bool):
-    if mock:
+def make_brain(mode: str) -> Brain:
+    if mode == "mock":
         return MockBrain()
     load_dotenv(ROOT / ".env")
     api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
-        sys.exit("ANTHROPIC_API_KEY is not set. Add it to .env, or use --mock.")
+        raise BrainError("ANTHROPIC_API_KEY is not set. Add it to .env, or use --mock.")
     from agent.claude import ClaudeBrain
 
     model = os.environ.get("AGENT_MODEL") or DEFAULT_MODEL
@@ -35,7 +37,10 @@ def main() -> int:
         sys.exit("workspace/live is missing. Run: uv run python scripts/setup_live.py")
 
     store = Store(WORKSPACE / "agent.db")
-    flow = Flow(make_brain(args.mock), store, WORKSPACE)
+    try:
+        flow = Flow(make_brain("mock" if args.mock else "claude"), store, WORKSPACE)
+    except BrainError as error:
+        sys.exit(str(error))
     request_id = handle_request(args.message, flow)
 
     request = store.get(request_id)
@@ -51,9 +56,10 @@ def main() -> int:
         print(f"\n{request['test_output']}")
     if request["test_output"]:
         print(f"Screenshots: {flow.screenshots(request_id)}")
-    if request["status"] == "ready":
+    if request["status"] == "awaiting_approval":
         print(f"\n{request['diff']}")
-        print("Test copy: http://localhost:8001   Live: http://localhost:8000 (unchanged)")
+        print(f"Test copy: {TEST_URL}   Live: {LIVE_URL} (unchanged)")
+        print(f"Review it: {REVIEW_URL}/requests/{request_id}  (start with: uv run python -m agent.web)")
     return 1 if request["status"] in ("blocked", "checks_failed", "failed") else 0
 
 

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% macro picture(name, caption) %}
+{% if name in screenshots %}
+<figure>
+  <figcaption>{{ caption }}</figcaption>
+  <a href="/requests/{{ change.id }}/screenshots/{{ name }}"><img src="/requests/{{ change.id }}/screenshots/{{ name }}" alt="{{ caption }} screenshot of {{ change.page }}"></a>
+</figure>
+{% endif %}
+{% endmacro %}
+{% block title %}{{ labels[change.status] }}: {{ change.message[:60] }}{% endblock %}
+{% block content %}
+<p class="top"><span class="status {{ change.status }}">{{ labels[change.status] }}</span>
+  <span class="meta">Request {{ change.id }}, {{ change.mode }} mode</span></p>
+
+<section class="ask">
+  <h1>Client message</h1>
+  <blockquote>{{ change.message }}</blockquote>
+  {% if change.summary %}<h2>What will change</h2><p class="summary">{{ change.summary }}</p>{% endif %}
+</section>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if change.reason %}<p class="reason">{{ change.reason }}</p>{% endif %}
+
+{% if change.status == "awaiting_approval" %}
+<form class="decision" method="post" action="/requests/{{ change.id }}/decision">
+  <input type="hidden" name="form_token" value="{{ token }}">
+  <input type="hidden" name="commit_id" value="{{ change.tested_commit }}">
+  <div class="buttons">
+    <button class="approve" name="action" value="approve">Approve</button>
+    <button class="reject" name="action" value="reject">Reject</button>
+  </div>
+  <div class="changes">
+    <label for="comment">What should be different?</label>
+    <textarea id="comment" name="comment" rows="2">{{ comment }}</textarea>
+    <button name="action" value="request_changes">Request changes</button>
+  </div>
+</form>
+{% endif %}
+
+{% if change.client_reply %}
+<section>
+  <h2>Draft reply to the client</h2>
+  <p class="meta">Nothing has been sent. Copy it into your own email.</p>
+  <textarea class="reply" rows="12" readonly aria-label="Draft reply">{{ change.client_reply }}</textarea>
+  <div class="pair">{{ picture("live-desktop.png", "Screenshot to attach") }}</div>
+</section>
+{% endif %}
+
+{% if change.test_output %}
+<section>
+  <h2>Before and after, desktop</h2>
+  <div class="pair">{{ picture("before-desktop.png", "Before") }}{{ picture("after-desktop.png", "After") }}</div>
+  <h2>Before and after, mobile</h2>
+  <div class="pair mobile">{{ picture("before-mobile.png", "Before") }}{{ picture("after-mobile.png", "After") }}</div>
+</section>
+{% endif %}
+
+{% if diff %}
+<section>
+  <h2>Diff</h2>
+  <pre class="diff">{% for kind, line in diff %}<span class="{{ kind }}">{{ line }}</span>
+{% endfor %}</pre>
+</section>
+{% endif %}
+
+{% if change.test_output %}
+<section>
+  <h2>Test results</h2>
+  <pre>{{ change.test_output }}</pre>
+</section>
+{% endif %}
+
+<section>
+  <h2>History</h2>
+  <ol class="history">
+    {% for event in events %}
+    <li><time>{{ event.at[11:19] }}</time> <strong>{{ event.kind | replace("_", " ") }}</strong> {{ event.detail }}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

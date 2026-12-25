@@ -14,9 +14,9 @@ class RecordingBrain(MockBrain):
     def __init__(self):
         self.feedback = []
 
-    def edit(self, message, summary, editor, feedback=""):
+    def edit(self, message, summary, editor, comments, feedback=""):
         self.feedback.append(feedback)
-        super().edit(message, summary, editor)
+        super().edit(message, summary, editor, comments)
         editor.replace_text("static/style.css", ":root {", f"/* try {len(self.feedback)} */ :root {{")
 
 
@@ -28,9 +28,9 @@ def failing(times):
 
 def test_fails_once_then_passes(send, live, test_path):
     brain = RecordingBrain()
-    request = send(BANNER_REQUEST, brain, failing(1))
+    request = send(BANNER_REQUEST, brain, check=failing(1))
 
-    assert (request["status"], request["attempts"]) == ("ready", 2)
+    assert (request["status"], request["attempts"]) == ("awaiting_approval", 2)
     assert brain.feedback[0] == ""
     assert "output of the failed tests" in brain.feedback[1]
     # Still a single commit on top of live, holding the final version of the files.
@@ -41,7 +41,7 @@ def test_fails_once_then_passes(send, live, test_path):
 
 def test_stops_after_two_retries(send, store):
     brain = RecordingBrain()
-    request = send(BANNER_REQUEST, brain, failing(99))
+    request = send(BANNER_REQUEST, brain, check=failing(99))
 
     assert (request["status"], request["attempts"]) == ("checks_failed", 3)
     assert len(brain.feedback) == 3
@@ -53,8 +53,8 @@ def test_stops_after_two_retries(send, store):
 
 def test_a_forbidden_edit_is_not_retried(send, test_path):
     class RogueBrain(RecordingBrain):
-        def edit(self, message, summary, editor, feedback=""):
-            super().edit(message, summary, editor, feedback)
+        def edit(self, message, summary, editor, comments, feedback=""):
+            super().edit(message, summary, editor, comments, feedback)
             (test_path / "app" / "main.py").write_text("hacked", encoding="utf-8")
 
     brain = RogueBrain()

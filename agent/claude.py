@@ -61,6 +61,17 @@ def as_data(message: str) -> str:
     return f"<{tag}>\n{message}\n</{tag}>"
 
 
+def as_prompt(message: str, comments: list[str]) -> str:
+    prompt = as_data(message)
+    if comments:
+        listed = "\n".join(f"- {json.dumps(comment)}" for comment in comments)
+        prompt += (
+            "\n\nThe reviewer, who is not the client, saw earlier versions and asked for the"
+            f" following. Later comments win over earlier ones and over the client:\n{listed}"
+        )
+    return prompt
+
+
 def editing_tools(editor: Editor):
     def result(text: str, is_error: bool = False) -> dict:
         return {"content": [{"type": "text", "text": text}], "is_error": is_error}
@@ -120,8 +131,10 @@ class ClaudeBrain:
             }
         )
 
-    def understand(self, message: str, site_json: str) -> tuple[Understanding, float | None]:
-        prompt = f"content/site.json:\n{site_json}\n\n{as_data(message)}"
+    def understand(
+        self, message: str, site_json: str, comments: list[str]
+    ) -> tuple[Understanding, float | None]:
+        prompt = f"content/site.json:\n{site_json}\n\n{as_prompt(message, comments)}"
         options = self.options(
             system_prompt=UNDERSTAND_PROMPT,
             output_format={"type": "json_schema", "schema": Understanding.model_json_schema()},
@@ -133,7 +146,7 @@ class ClaudeBrain:
             raise BrainError(f"Unusable answer from Claude: {error}", result.total_cost_usd) from error
 
     def edit(
-        self, message: str, summary: str, editor: Editor, feedback: str = ""
+        self, message: str, summary: str, editor: Editor, comments: list[str], feedback: str = ""
     ) -> float | None:
         tools = editing_tools(editor)
         options = self.options(
@@ -141,7 +154,7 @@ class ClaudeBrain:
             mcp_servers={"shop": create_sdk_mcp_server("shop", tools=tools)},
             allowed_tools=[f"mcp__shop__{t.name}" for t in tools],
         )
-        prompt = f"Summary of the change: {json.dumps(summary)}\n\n{as_data(message)}"
+        prompt = f"Summary of the change: {json.dumps(summary)}\n\n{as_prompt(message, comments)}"
         if feedback:
             prompt += f"\n\nYour last edit failed these checks:\n{feedback}"
         return asyncio.run(self._run(prompt, options)).total_cost_usd

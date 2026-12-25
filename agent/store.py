@@ -22,7 +22,15 @@ CREATE TABLE IF NOT EXISTS requests (
     page TEXT,
     expected_text TEXT,
     attempts INTEGER,
-    test_output TEXT
+    test_output TEXT,
+    tested_commit TEXT,
+    client_reply TEXT
+);
+CREATE TABLE IF NOT EXISTS approvals (
+    request_id TEXT NOT NULL REFERENCES requests(id),
+    commit_id TEXT NOT NULL,
+    at TEXT NOT NULL,
+    PRIMARY KEY (request_id, commit_id)
 );
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY,
@@ -34,7 +42,12 @@ CREATE TABLE IF NOT EXISTS events (
 """
 # Columns added after the first version, for databases created before them.
 ADDED_COLUMNS = {
-    "page": "TEXT", "expected_text": "TEXT", "attempts": "INTEGER", "test_output": "TEXT"
+    "page": "TEXT",
+    "expected_text": "TEXT",
+    "attempts": "INTEGER",
+    "test_output": "TEXT",
+    "tested_commit": "TEXT",
+    "client_reply": "TEXT",
 }
 UPDATABLE = {
     "status", "summary", "reason", "branch", "base_commit", "commit_id", "diff", "cost_usd",
@@ -96,9 +109,42 @@ class Store:
                 (request_id, now(), kind, detail),
             )
 
-    def get(self, request_id: str) -> dict:
+    def get(self, request_id: str) -> dict | None:
         with closing(self._connect()) as db:
-            return dict(db.execute("SELECT * FROM requests WHERE id = ?", (request_id,)).fetchone())
+            row = db.execute("SELECT * FROM requests WHERE id = ?", (request_id,)).fetchone()
+            return dict(row) if row else None
+
+    def all(self) -> list[dict]:
+        """All requests, newest first."""
+        with closing(self._connect()) as db:
+            rows = db.execute("SELECT * FROM requests ORDER BY created_at DESC, rowid DESC")
+            return [dict(row) for row in rows]
+
+    def decide(self, request_id: str, commit_id: str, new_status: str, approve: bool) -> bool:
+        """Record a person's decision on a waiting request.
+
+        Returns False if the request is no longer waiting, or if the decision was made about a
+        different commit. Doing it in one step means two clicks can't both count.
+        """
+        with closing(self._connect()) as db, db:
+            changed = db.execute(
+                "UPDATE requests SET status = ?"
+                " WHERE id = ? AND status = 'awaiting_approval' AND tested_commit = ?",
+                (new_status, request_id, commit_id),
+            ).rowcount
+            if changed and approve:
+                db.execute(
+                    "INSERT INTO approvals (request_id, commit_id, at) VALUES (?, ?, ?)",
+                    (request_id, commit_id, now()),
+                )
+            return bool(changed)
+
+    def is_approved(self, request_id: str, commit_id: str) -> bool:
+        with closing(self._connect()) as db:
+            return db.execute(
+                "SELECT 1 FROM approvals WHERE request_id = ? AND commit_id = ?",
+                (request_id, commit_id),
+            ).fetchone() is not None
 
     def events(self, request_id: str) -> list[dict]:
         with closing(self._connect()) as db:
