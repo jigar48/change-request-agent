@@ -1,0 +1,20 @@
+name: change-request-agent
+
+services:
+  live:
+    build: ./shop
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ./workspace/live
+        target: /shop
+        read_only: true
+        bind:
+          # Fail with a clear error if scripts/setup_live.py has not been run.
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

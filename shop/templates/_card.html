@@ -1,0 +1,7 @@
+<li class="card">
+  <a href="/products/{{ product.slug }}">
+    <img src="{{ product.image }}" alt="" width="400" height="400">
+    <h3>{{ product.name }}</h3>
+    <p class="price" data-testid="price-{{ product.slug }}">{{ money(product.price) }}</p>
+  </a>
+</li>

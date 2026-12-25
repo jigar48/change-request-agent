@@ -1,0 +1,85 @@
+{
+  "shop": {
+    "name": "Tindle & Moss",
+    "tagline": "Useful things for a calmer home",
+    "currency_symbol": "$"
+  },
+  "banner": {
+    "title": "New season, new shelves",
+    "text": "Eight everyday pieces, made to be used and easy to look after.",
+    "button_label": "Shop all products",
+    "button_link": "/products"
+  },
+  "products": [
+    {
+      "slug": "harbour-mug",
+      "name": "Harbour Mug",
+      "price": 14.0,
+      "image": "/static/products/harbour-mug.svg",
+      "summary": "A wide stoneware mug with a handle that fits four fingers.",
+      "details": ["Holds 350 ml", "Glazed stoneware", "Dishwasher safe"]
+    },
+    {
+      "slug": "pebble-lamp",
+      "name": "Pebble Lamp",
+      "price": 68.0,
+      "image": "/static/products/pebble-lamp.svg",
+      "summary": "A low table lamp with a rounded ceramic base and a linen shade.",
+      "details": ["38 cm tall", "Takes an E27 bulb", "2 m fabric cable"]
+    },
+    {
+      "slug": "fernway-throw",
+      "name": "Fernway Throw",
+      "price": 54.5,
+      "image": "/static/products/fernway-throw.svg",
+      "summary": "A striped cotton throw, heavy enough for winter evenings.",
+      "details": ["130 x 180 cm", "100% cotton", "Machine wash at 30 degrees"]
+    },
+    {
+      "slug": "stacking-bowls",
+      "name": "Stacking Bowls",
+      "price": 32.0,
+      "image": "/static/products/stacking-bowls.svg",
+      "summary": "Three nesting bowls that take up the space of one.",
+      "details": ["Set of three", "12, 16 and 20 cm wide", "Microwave safe"]
+    },
+    {
+      "slug": "tall-tide-vase",
+      "name": "Tall Tide Vase",
+      "price": 41.0,
+      "image": "/static/products/tall-tide-vase.svg",
+      "summary": "A narrow-necked vase that holds a few stems upright.",
+      "details": ["29 cm tall", "Watertight glaze", "Felt pads on the base"]
+    },
+    {
+      "slug": "oakline-board",
+      "name": "Oakline Board",
+      "price": 27.5,
+      "image": "/static/products/oakline-board.svg",
+      "summary": "An oiled oak board for chopping on one side and serving on the other.",
+      "details": ["40 x 24 cm", "Solid oak", "Wipe clean and re-oil twice a year"]
+    },
+    {
+      "slug": "evening-candle",
+      "name": "Evening Candle",
+      "price": 19.0,
+      "image": "/static/products/evening-candle.svg",
+      "summary": "A soy candle scented with cedar and orange peel.",
+      "details": ["Burns for about 40 hours", "Soy wax", "Reusable glass jar"]
+    },
+    {
+      "slug": "quarter-clock",
+      "name": "Quarter Clock",
+      "price": 46.0,
+      "image": "/static/products/quarter-clock.svg",
+      "summary": "A silent wall clock with four markers and nothing else.",
+      "details": ["25 cm wide", "No ticking", "Takes one AA battery"]
+    }
+  ],
+  "contact": {
+    "email": "hello@tindleandmoss.example",
+    "phone": "+1 555-0142",
+    "address": "12 Example Lane, Sampleton",
+    "hours": "Monday to Friday, 9:00 to 17:00"
+  }
+}

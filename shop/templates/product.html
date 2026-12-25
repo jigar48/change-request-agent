@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - {{ site.shop.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/products">All products</a></p>
+<article class="product">
+  <img src="{{ product.image }}" alt="Illustration of {{ product.name }}" width="400" height="400">
+  <div>
+    <h1>{{ product.name }}</h1>
+    <p class="price" data-testid="price-{{ product.slug }}">{{ money(product.price) }}</p>
+    <p>{{ product.summary }}</p>
+    <ul>
+      {% for detail in product.details %}<li>{{ detail }}</li>{% endfor %}
+    </ul>
+    <a class="button" href="/contact">Ask about this product</a>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="banner" data-testid="banner">
+  <h1>{{ site.banner.title }}</h1>
+  <p>{{ site.banner.text }}</p>
+  <a class="button" href="{{ site.banner.button_link }}">{{ site.banner.button_label }}</a>
+</section>
+<section>
+  <h2>{{ site.shop.tagline }}</h2>
+  <ul class="grid">
+    {% for product in site.products[:4] %}{% include "_card.html" %}{% endfor %}
+  </ul>
+</section>
+{% endblock %}

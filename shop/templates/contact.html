@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Contact - {{ site.shop.name }}{% endblock %}
+{% block content %}
+<h1>Contact</h1>
+<dl class="contact" data-testid="contact">
+  <dt>Email</dt>
+  <dd><a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a></dd>
+  <dt>Phone</dt>
+  <dd><a href="tel:{{ site.contact.phone | replace(' ', '') }}">{{ site.contact.phone }}</a></dd>
+  <dt>Address</dt>
+  <dd>{{ site.contact.address }}</dd>
+  <dt>Opening hours</dt>
+  <dd>{{ site.contact.hours }}</dd>
+</dl>
+{% endblock %}

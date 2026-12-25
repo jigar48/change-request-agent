@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.shop.name }}{% endblock %}</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="logo" href="/">{{ site.shop.name }}</a>
+    <nav aria-label="Main">
+      <a href="/products">Products</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>{{ site.shop.name }} is a fictional shop made for a software demo. Nothing here is for sale.</p>
+    <p><a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a></p>
+  </footer>
+</body>
+</html>
